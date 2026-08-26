@@ -4,37 +4,52 @@
     "step": {
       "user": {
         "title": "连接 TY52-2068 智能电表",
-        "description": "请输入涂鸦云开发项目中的凭据。",
+        "description": "请输入涂鸦云凭据。填写局域网地址和 Local Key 后，集成会定时发送 DP 44 = online 以保持实时数据上报；两项均留空则禁用本地刷新。",
         "data": {
           "client_id": "Access ID / Client ID",
           "client_secret": "Access Secret / Client Secret",
           "device_id": "设备 ID",
           "endpoint": "数据中心",
-          "scan_interval": "获取频率"
+          "scan_interval": "云端获取频率",
+          "local_host": "电表局域网地址（可选）",
+          "local_key": "Local Key（可选）",
+          "refresh_interval": "实时数据刷新频率"
         }
       }
     },
     "error": {
       "cannot_connect": "无法连接涂鸦云。",
       "invalid_auth": "涂鸦云凭据或 API 权限无效。",
-      "missing_realtime_data": "云端响应中没有 real_time_data（DP 120）。请启用 IoT Core 的 Query Properties（device:get:shadow）权限。"
+      "missing_realtime_data": "云端响应中没有 real_time_data（DP 120）。请启用 IoT Core 的 Query Properties（device:get:shadow）权限。",
+      "local_config_incomplete": "局域网地址和 Local Key 必须同时填写，或同时留空。",
+      "local_refresh_failed": "无法通过局域网向电表发送刷新命令。请检查 IP、Local Key 和网络连通性。"
     },
     "abort": {
       "already_configured": "该设备已经配置。"
     }
   },
   "options": {
+    "error": {
+      "local_config_incomplete": "局域网地址和 Local Key 必须同时填写，或同时留空。",
+      "local_refresh_failed": "无法通过局域网向电表发送刷新命令。请检查 IP、Local Key 和网络连通性。"
+    },
     "step": {
       "init": {
         "title": "云端获取选项",
-        "description": "获取间隔越短，涂鸦云 API 调用次数越多。",
+        "description": "云端获取频率控制 API 查询；实时数据刷新频率控制向电表发送 DP 44。清空局域网地址和 Local Key 可禁用本地刷新。",
         "data": {
-          "scan_interval": "获取频率"
+          "scan_interval": "云端获取频率",
+          "local_host": "电表局域网地址（可选）",
+          "local_key": "Local Key（可选）",
+          "refresh_interval": "实时数据刷新频率"
         }
       }
     }
   },
   "entity": {
+    "button": {
+      "refresh_realtime_data": {"name": "刷新实时数据"}
+    },
     "sensor": {
       "voltage": {"name": "电压"},
       "current": {"name": "电流"},

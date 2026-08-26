@@ -4,37 +4,52 @@
     "step": {
       "user": {
         "title": "Connect a TY52-2068 meter",
-        "description": "Enter the credentials from your Tuya Cloud Development project.",
+        "description": "Enter the Tuya Cloud credentials. When both local address and Local Key are supplied, the integration periodically writes DP 44 = online to keep realtime reporting active. Leave both blank to disable local refresh.",
         "data": {
           "client_id": "Access ID / Client ID",
           "client_secret": "Access Secret / Client Secret",
           "device_id": "Device ID",
           "endpoint": "Data center",
-          "scan_interval": "Polling interval"
+          "scan_interval": "Cloud polling interval",
+          "local_host": "Meter local address (optional)",
+          "local_key": "Local Key (optional)",
+          "refresh_interval": "Realtime refresh interval"
         }
       }
     },
     "error": {
       "cannot_connect": "Unable to connect to Tuya Cloud.",
       "invalid_auth": "The Tuya Cloud credentials or permissions are invalid.",
-      "missing_realtime_data": "The cloud response does not contain real_time_data (DP 120). Enable the IoT Core Query Properties (device:get:shadow) permission."
+      "missing_realtime_data": "The cloud response does not contain real_time_data (DP 120). Enable the IoT Core Query Properties (device:get:shadow) permission.",
+      "local_config_incomplete": "The local address and Local Key must either both be supplied or both be blank.",
+      "local_refresh_failed": "Unable to send the local refresh command. Check the meter address, Local Key, and network connectivity."
     },
     "abort": {
       "already_configured": "This device is already configured."
     }
   },
   "options": {
+    "error": {
+      "local_config_incomplete": "The local address and Local Key must either both be supplied or both be blank.",
+      "local_refresh_failed": "Unable to send the local refresh command. Check the meter address, Local Key, and network connectivity."
+    },
     "step": {
       "init": {
         "title": "Cloud polling options",
-        "description": "Short intervals increase Tuya Cloud API usage.",
+        "description": "Cloud polling controls API reads; realtime refresh controls DP 44 writes to the meter. Clear both local fields to disable local refresh.",
         "data": {
-          "scan_interval": "Polling interval"
+          "scan_interval": "Cloud polling interval",
+          "local_host": "Meter local address (optional)",
+          "local_key": "Local Key (optional)",
+          "refresh_interval": "Realtime refresh interval"
         }
       }
     }
   },
   "entity": {
+    "button": {
+      "refresh_realtime_data": {"name": "Refresh realtime data"}
+    },
     "sensor": {
       "voltage": {"name": "Voltage"},
       "current": {"name": "Current"},

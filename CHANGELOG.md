@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Add optional local DP 44 refresh using the meter IP address and Local Key.
+- Add an independently configurable 10–3600 second realtime refresh interval.
+- Add a manual realtime refresh button for testing and recovery.
+- Keep cloud polling and local reporting refresh intervals independent.
+
 ## 1.0.4
 
 - Add forward and reverse cumulative energy sensors with 0.01 kWh resolution.

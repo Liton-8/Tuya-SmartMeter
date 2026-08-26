@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import voluptuous as vol
@@ -17,15 +18,22 @@ from .const import (
     CONF_CLIENT_SECRET,
     CONF_DEVICE_ID,
     CONF_ENDPOINT,
+    CONF_LOCAL_HOST,
+    CONF_LOCAL_KEY,
+    CONF_REFRESH_INTERVAL,
     CONF_SCAN_INTERVAL,
     DEFAULT_ENDPOINT,
+    DEFAULT_REFRESH_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     ENDPOINTS,
+    MAX_REFRESH_INTERVAL,
     MAX_SCAN_INTERVAL,
+    MIN_REFRESH_INTERVAL,
     MIN_SCAN_INTERVAL,
 )
 from .decoder import InvalidMeterData, decode_status
+from .local_refresh import TuyaLocalRefresher, TuyaLocalRefreshError
 
 
 def _scan_interval_selector(default: int):
@@ -40,6 +48,24 @@ def _scan_interval_selector(default: int):
     )
 
 
+def _refresh_interval_selector():
+    return selector.NumberSelector(
+        selector.NumberSelectorConfig(
+            min=MIN_REFRESH_INTERVAL,
+            max=MAX_REFRESH_INTERVAL,
+            step=5,
+            unit_of_measurement="s",
+            mode=selector.NumberSelectorMode.BOX,
+        )
+    )
+
+
+def _local_config_complete(values: dict[str, Any]) -> bool:
+    host = str(values.get(CONF_LOCAL_HOST, "")).strip()
+    key = str(values.get(CONF_LOCAL_KEY, "")).strip()
+    return bool(host) == bool(key)
+
+
 class TuyaCloudMeterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Tuya Cloud Meter."""
 
@@ -51,27 +77,46 @@ class TuyaCloudMeterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Handle initial configuration."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            client = TuyaCloudClient(
-                async_get_clientsession(self.hass),
-                ENDPOINTS[user_input[CONF_ENDPOINT]][1],
-                user_input[CONF_CLIENT_ID],
-                user_input[CONF_CLIENT_SECRET],
-                user_input[CONF_DEVICE_ID],
-            )
-            try:
-                decode_status(await client.async_get_status())
-            except TuyaCloudAuthError:
-                errors["base"] = "invalid_auth"
-            except InvalidMeterData:
-                errors["base"] = "missing_realtime_data"
-            except TuyaCloudError:
-                errors["base"] = "cannot_connect"
+            if not _local_config_complete(user_input):
+                errors["base"] = "local_config_incomplete"
             else:
-                await self.async_set_unique_id(user_input[CONF_DEVICE_ID])
-                self._abort_if_unique_id_configured()
-                return self.async_create_entry(
-                    title="TY52-2068 Cloud Meter", data=user_input
+                local_host = str(user_input.get(CONF_LOCAL_HOST, "")).strip()
+                local_key = str(user_input.get(CONF_LOCAL_KEY, "")).strip()
+                if local_host and local_key:
+                    refresher = TuyaLocalRefresher(
+                        self.hass,
+                        user_input[CONF_DEVICE_ID],
+                        local_host,
+                        local_key,
+                    )
+                    try:
+                        await refresher.async_refresh()
+                        await asyncio.sleep(2)
+                    except TuyaLocalRefreshError:
+                        errors["base"] = "local_refresh_failed"
+
+            if not errors:
+                client = TuyaCloudClient(
+                    async_get_clientsession(self.hass),
+                    ENDPOINTS[user_input[CONF_ENDPOINT]][1],
+                    user_input[CONF_CLIENT_ID],
+                    user_input[CONF_CLIENT_SECRET],
+                    user_input[CONF_DEVICE_ID],
                 )
+                try:
+                    decode_status(await client.async_get_status())
+                except TuyaCloudAuthError:
+                    errors["base"] = "invalid_auth"
+                except InvalidMeterData:
+                    errors["base"] = "missing_realtime_data"
+                except TuyaCloudError:
+                    errors["base"] = "cannot_connect"
+                else:
+                    await self.async_set_unique_id(user_input[CONF_DEVICE_ID])
+                    self._abort_if_unique_id_configured()
+                    return self.async_create_entry(
+                        title="TY52-2068 Cloud Meter", data=user_input
+                    )
 
         schema = vol.Schema(
             {
@@ -86,6 +131,13 @@ class TuyaCloudMeterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(
                     CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL
                 ): _scan_interval_selector(DEFAULT_SCAN_INTERVAL),
+                vol.Optional(CONF_LOCAL_HOST, default=""): selector.TextSelector(),
+                vol.Optional(CONF_LOCAL_KEY, default=""): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+                ),
+                vol.Required(
+                    CONF_REFRESH_INTERVAL, default=DEFAULT_REFRESH_INTERVAL
+                ): _refresh_interval_selector(),
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
@@ -105,19 +157,78 @@ class TuyaCloudMeterOptionsFlow(OptionsFlowWithReload):
     ) -> ConfigFlowResult:
         """Manage integration options."""
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            errors: dict[str, str] = {}
+            if not _local_config_complete(user_input):
+                errors["base"] = "local_config_incomplete"
+            else:
+                local_host = str(user_input.get(CONF_LOCAL_HOST, "")).strip()
+                local_key = str(user_input.get(CONF_LOCAL_KEY, "")).strip()
+                if local_host and local_key:
+                    refresher = TuyaLocalRefresher(
+                        self.hass,
+                        self.config_entry.data[CONF_DEVICE_ID],
+                        local_host,
+                        local_key,
+                    )
+                    try:
+                        await refresher.async_refresh()
+                    except TuyaLocalRefreshError:
+                        errors["base"] = "local_refresh_failed"
+            if not errors:
+                return self.async_create_entry(data=user_input)
+            return self.async_show_form(
+                step_id="init",
+                data_schema=self._options_schema(user_input),
+                errors=errors,
+            )
 
-        current = int(
-            self.config_entry.options.get(
+        return self.async_show_form(
+            step_id="init", data_schema=self._options_schema(self.config_entry.options)
+        )
+
+    def _options_schema(self, values: dict[str, Any]) -> vol.Schema:
+        """Build the complete options schema."""
+        current_host = str(
+            values.get(
+                CONF_LOCAL_HOST,
+                self.config_entry.data.get(CONF_LOCAL_HOST, ""),
+            )
+        )
+        current_key = str(
+            values.get(
+                CONF_LOCAL_KEY,
+                self.config_entry.data.get(CONF_LOCAL_KEY, ""),
+            )
+        )
+        current_refresh = int(
+            values.get(
+                CONF_REFRESH_INTERVAL,
+                self.config_entry.data.get(
+                    CONF_REFRESH_INTERVAL, DEFAULT_REFRESH_INTERVAL
+                ),
+            )
+        )
+        current_scan = int(
+            values.get(
                 CONF_SCAN_INTERVAL,
                 self.config_entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
             )
         )
-        schema = vol.Schema(
+        return vol.Schema(
             {
                 vol.Required(
-                    CONF_SCAN_INTERVAL, default=current
-                ): _scan_interval_selector(current)
+                    CONF_SCAN_INTERVAL, default=current_scan
+                ): _scan_interval_selector(current_scan),
+                vol.Optional(
+                    CONF_LOCAL_HOST, default=current_host
+                ): selector.TextSelector(),
+                vol.Optional(
+                    CONF_LOCAL_KEY, default=current_key
+                ): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+                ),
+                vol.Required(
+                    CONF_REFRESH_INTERVAL, default=current_refresh
+                ): _refresh_interval_selector(),
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)

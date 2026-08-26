@@ -9,10 +9,17 @@ CONF_CLIENT_SECRET: Final = "client_secret"
 CONF_DEVICE_ID: Final = "device_id"
 CONF_ENDPOINT: Final = "endpoint"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
+CONF_LOCAL_HOST: Final = "local_host"
+CONF_LOCAL_KEY: Final = "local_key"
+CONF_REFRESH_INTERVAL: Final = "refresh_interval"
 
 DEFAULT_SCAN_INTERVAL: Final = 30
 MIN_SCAN_INTERVAL: Final = 10
 MAX_SCAN_INTERVAL: Final = 3600
+
+DEFAULT_REFRESH_INTERVAL: Final = 30
+MIN_REFRESH_INTERVAL: Final = 10
+MAX_REFRESH_INTERVAL: Final = 3600
 
 DEFAULT_ENDPOINT: Final = "cn"
 ENDPOINTS: Final = {

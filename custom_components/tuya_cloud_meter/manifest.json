@@ -7,6 +7,6 @@
   "integration_type": "device",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Liton-8/Tuya-SmartMeter/issues",
-  "requirements": [],
-  "version": "1.0.4"
+  "requirements": ["tinytuya==1.20.0"],
+  "version": "1.1.0"
 }
