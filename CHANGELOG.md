@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+- Display power-flow states as `正向` and `反向` in Simplified Chinese.
+- Model power flow as a Home Assistant enum sensor while retaining stable
+  `forward` and `reverse` backend states for automations.
+
 ## 1.0.2
 
 - Correct TY52 current scaling from `0.001 A` to `0.01 A` per raw unit.

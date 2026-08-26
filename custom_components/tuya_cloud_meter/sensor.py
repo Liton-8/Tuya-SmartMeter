@@ -59,6 +59,8 @@ SENSORS: tuple[SensorEntityDescription, ...] = (
     SensorEntityDescription(
         key="power_flow_direction",
         translation_key="power_flow_direction",
+        device_class=SensorDeviceClass.ENUM,
+        options=["forward", "reverse"],
     ),
 )
 
