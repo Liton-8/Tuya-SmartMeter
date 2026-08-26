@@ -1,0 +1,47 @@
+{
+  "title": "Tuya SmartMeter",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect a TY52-2068 meter",
+        "description": "Enter the credentials from your Tuya Cloud Development project.",
+        "data": {
+          "client_id": "Access ID / Client ID",
+          "client_secret": "Access Secret / Client Secret",
+          "device_id": "Device ID",
+          "endpoint": "Data center",
+          "scan_interval": "Polling interval"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to Tuya Cloud.",
+      "invalid_auth": "The Tuya Cloud credentials or permissions are invalid.",
+      "missing_realtime_data": "The cloud response does not contain real_time_data (DP 120). Enable the IoT Core Query Properties (device:get:shadow) permission."
+    },
+    "abort": {
+      "already_configured": "This device is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cloud polling options",
+        "description": "Short intervals increase Tuya Cloud API usage.",
+        "data": {
+          "scan_interval": "Polling interval"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "voltage": {"name": "Voltage"},
+      "current": {"name": "Current"},
+      "active_power": {"name": "Active power"},
+      "supply_frequency": {"name": "Supply frequency"},
+      "power_factor": {"name": "Power factor"},
+      "power_flow_direction": {"name": "Power flow direction"}
+    }
+  }
+}

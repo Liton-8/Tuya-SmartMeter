@@ -1,0 +1,47 @@
+{
+  "title": "涂鸦云智能电表",
+  "config": {
+    "step": {
+      "user": {
+        "title": "连接 TY52-2068 智能电表",
+        "description": "请输入涂鸦云开发项目中的凭据。",
+        "data": {
+          "client_id": "Access ID / Client ID",
+          "client_secret": "Access Secret / Client Secret",
+          "device_id": "设备 ID",
+          "endpoint": "数据中心",
+          "scan_interval": "获取频率"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "无法连接涂鸦云。",
+      "invalid_auth": "涂鸦云凭据或 API 权限无效。",
+      "missing_realtime_data": "云端响应中没有 real_time_data（DP 120）。请启用 IoT Core 的 Query Properties（device:get:shadow）权限。"
+    },
+    "abort": {
+      "already_configured": "该设备已经配置。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "云端获取选项",
+        "description": "获取间隔越短，涂鸦云 API 调用次数越多。",
+        "data": {
+          "scan_interval": "获取频率"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "voltage": {"name": "电压"},
+      "current": {"name": "电流"},
+      "active_power": {"name": "有功功率"},
+      "supply_frequency": {"name": "电网频率"},
+      "power_factor": {"name": "功率因数"},
+      "power_flow_direction": {"name": "功率流向"}
+    }
+  }
+}

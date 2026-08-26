@@ -1,0 +1,12 @@
+{
+  "domain": "tuya_cloud_meter",
+  "name": "Tuya SmartMeter",
+  "codeowners": ["@Liton-8"],
+  "config_flow": true,
+  "documentation": "https://github.com/Liton-8/Tuya-SmartMeter",
+  "integration_type": "device",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Liton-8/Tuya-SmartMeter/issues",
+  "requirements": [],
+  "version": "1.0.2"
+}
