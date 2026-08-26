@@ -41,6 +41,8 @@
       "active_power": {"name": "Active power"},
       "supply_frequency": {"name": "Supply frequency"},
       "power_factor": {"name": "Power factor"},
+      "forward_energy_total": {"name": "Forward energy total"},
+      "reverse_energy_total": {"name": "Reverse energy total"},
       "power_flow_direction": {
         "name": "Power flow direction",
         "state": {

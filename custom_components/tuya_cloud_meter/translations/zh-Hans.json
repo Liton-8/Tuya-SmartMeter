@@ -41,6 +41,8 @@
       "active_power": {"name": "有功功率"},
       "supply_frequency": {"name": "电网频率"},
       "power_factor": {"name": "功率因数"},
+      "forward_energy_total": {"name": "正向累计用电量"},
+      "reverse_energy_total": {"name": "反向累计用电量"},
       "power_flow_direction": {
         "name": "功率流向",
         "state": {

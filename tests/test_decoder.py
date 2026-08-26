@@ -34,9 +34,13 @@ def test_decode_status_direction():
         [
             {"code": "real_time_data", "value": "AgkPAAGRAB2wAfRR9A=="},
             {"code": "flow_direction", "value": "forward"},
+            {"code": "forward_energy_total", "value": 6703},
+            {"code": "reverse_energy_total", "value": 76},
         ]
     )
     assert result["power_flow_direction"] == "forward"
+    assert result["forward_energy_total"] == 67.03
+    assert result["reverse_energy_total"] == 0.76
 
 
 def test_decode_shadow_properties_by_dp_id():
@@ -44,11 +48,15 @@ def test_decode_shadow_properties_by_dp_id():
         [
             {"dp_id": 120, "value": "AgjVAAGLAA/gAfQtAA=="},
             {"dpId": 52, "value": "reverse"},
+            {"dp_id": 1, "value": 6820},
+            {"dpId": 2, "value": 76},
         ]
     )
     assert result["voltage"] == 226.1
     assert result["active_power"] == 406.4
     assert result["power_flow_direction"] == "reverse"
+    assert result["forward_energy_total"] == 68.2
+    assert result["reverse_energy_total"] == 0.76
 
 
 def test_rejects_missing_dp120():

@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 import base64
+from numbers import Real
 from typing import Any
 
-from .const import DP_FLOW_DIRECTION, DP_REALTIME_DATA
+from .const import (
+    DP_FLOW_DIRECTION,
+    DP_FORWARD_ENERGY_TOTAL,
+    DP_REALTIME_DATA,
+    DP_REVERSE_ENERGY_TOTAL,
+)
 
 
 class InvalidMeterData(ValueError):
@@ -52,4 +58,11 @@ def decode_status(status: list[dict[str, Any]]) -> dict[str, Any]:
 
     decoded: dict[str, Any] = decode_realtime_data(realtime_data)
     decoded["power_flow_direction"] = by_code.get(DP_FLOW_DIRECTION, by_dp_id.get("52"))
+
+    forward_energy = by_code.get(DP_FORWARD_ENERGY_TOTAL, by_dp_id.get("1"))
+    reverse_energy = by_code.get(DP_REVERSE_ENERGY_TOTAL, by_dp_id.get("2"))
+    if isinstance(forward_energy, Real) and not isinstance(forward_energy, bool):
+        decoded["forward_energy_total"] = forward_energy / 100
+    if isinstance(reverse_energy, Real) and not isinstance(reverse_energy, bool):
+        decoded["reverse_energy_total"] = reverse_energy / 100
     return decoded

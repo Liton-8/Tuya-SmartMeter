@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4
+
+- Add forward and reverse cumulative energy sensors with 0.01 kWh resolution.
+- Add Home Assistant energy device classes and `total_increasing` state classes.
+- Set display precision according to each field's actual raw resolution.
+
 ## 1.0.3
 
 - Display power-flow states as `正向` and `反向` in Simplified Chinese.

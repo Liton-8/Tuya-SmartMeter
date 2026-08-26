@@ -27,3 +27,5 @@ ENDPOINTS: Final = {
 
 DP_REALTIME_DATA: Final = "real_time_data"
 DP_FLOW_DIRECTION: Final = "flow_direction"
+DP_FORWARD_ENERGY_TOTAL: Final = "forward_energy_total"
+DP_REVERSE_ENERGY_TOTAL: Final = "reverse_energy_total"
