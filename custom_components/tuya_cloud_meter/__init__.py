@@ -53,13 +53,16 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: TuyaCloudMeterConfigEntry
 ) -> bool:
     """Set up Tuya Cloud Meter from a config entry."""
+    device_id = str(
+        entry.options.get(CONF_DEVICE_ID, entry.data[CONF_DEVICE_ID])
+    ).strip()
     endpoint = ENDPOINTS[entry.data[CONF_ENDPOINT]][1]
     client = TuyaCloudClient(
         async_get_clientsession(hass),
         endpoint,
         entry.data[CONF_CLIENT_ID],
         entry.data[CONF_CLIENT_SECRET],
-        entry.data[CONF_DEVICE_ID],
+        device_id,
     )
     scan_interval = int(
         entry.options.get(
@@ -89,7 +92,7 @@ async def async_setup_entry(
     if local_refresh_enabled and local_host and local_key:
         local_refresher = TuyaLocalRefresher(
             hass,
-            entry.data[CONF_DEVICE_ID],
+            device_id,
             local_host,
             local_key,
         )

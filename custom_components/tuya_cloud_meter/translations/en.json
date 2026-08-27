@@ -32,13 +32,18 @@
   "options": {
     "error": {
       "local_config_incomplete": "Both the local address and Local Key are required when local realtime refresh is enabled.",
-      "local_refresh_failed": "Unable to send the local refresh command. Check the meter address, Local Key, and network connectivity."
+      "local_refresh_failed": "Unable to send the local refresh command. Check the meter address, Local Key, and network connectivity.",
+      "invalid_device_id": "The Device ID cannot be empty.",
+      "cannot_connect": "Unable to connect to Tuya Cloud using the new Device ID.",
+      "invalid_auth": "The Tuya Cloud credentials or new Device ID are invalid.",
+      "missing_realtime_data": "The new device cloud response does not contain real_time_data (DP 120)."
     },
     "step": {
       "init": {
         "title": "Cloud polling options",
         "description": "Cloud polling controls API reads; realtime refresh controls DP 44 writes. Turning local refresh off keeps the credentials but stops all local connections.",
         "data": {
+          "device_id": "Device ID",
           "scan_interval": "Cloud polling interval",
           "enable_local_refresh": "Enable local realtime refresh",
           "local_host": "Meter local address (optional)",

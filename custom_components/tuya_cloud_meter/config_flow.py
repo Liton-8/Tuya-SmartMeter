@@ -165,11 +165,22 @@ class TuyaCloudMeterOptionsFlow(OptionsFlowWithReload):
         if user_input is not None:
             user_input = {
                 **user_input,
+                CONF_DEVICE_ID: str(user_input.get(CONF_DEVICE_ID, "")).strip(),
                 CONF_LOCAL_HOST: str(user_input.get(CONF_LOCAL_HOST, "")).strip(),
                 CONF_LOCAL_KEY: str(user_input.get(CONF_LOCAL_KEY, "")).strip(),
             }
             errors: dict[str, str] = {}
-            if not _local_config_complete(user_input):
+            current_device_id = str(
+                self.config_entry.options.get(
+                    CONF_DEVICE_ID,
+                    self.config_entry.data[CONF_DEVICE_ID],
+                )
+            ).strip()
+            new_device_id = user_input[CONF_DEVICE_ID]
+            device_id_changed = new_device_id != current_device_id
+            if not new_device_id:
+                errors["base"] = "invalid_device_id"
+            elif not _local_config_complete(user_input):
                 errors["base"] = "local_config_incomplete"
             else:
                 local_host = str(user_input.get(CONF_LOCAL_HOST, "")).strip()
@@ -177,14 +188,32 @@ class TuyaCloudMeterOptionsFlow(OptionsFlowWithReload):
                 if user_input.get(CONF_ENABLE_LOCAL_REFRESH, False):
                     refresher = TuyaLocalRefresher(
                         self.hass,
-                        self.config_entry.data[CONF_DEVICE_ID],
+                        new_device_id,
                         local_host,
                         local_key,
                     )
                     try:
                         await refresher.async_refresh()
+                        if device_id_changed:
+                            await asyncio.sleep(2)
                     except TuyaLocalRefreshError:
                         errors["base"] = "local_refresh_failed"
+            if not errors and device_id_changed:
+                client = TuyaCloudClient(
+                    async_get_clientsession(self.hass),
+                    ENDPOINTS[self.config_entry.data[CONF_ENDPOINT]][1],
+                    self.config_entry.data[CONF_CLIENT_ID],
+                    self.config_entry.data[CONF_CLIENT_SECRET],
+                    new_device_id,
+                )
+                try:
+                    decode_status(await client.async_get_status())
+                except TuyaCloudAuthError:
+                    errors["base"] = "invalid_auth"
+                except InvalidMeterData:
+                    errors["base"] = "missing_realtime_data"
+                except TuyaCloudError:
+                    errors["base"] = "cannot_connect"
             if not errors:
                 return self.async_create_entry(data=user_input)
             return self.async_show_form(
@@ -225,6 +254,15 @@ class TuyaCloudMeterOptionsFlow(OptionsFlowWithReload):
                 self.config_entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
             )
         )
+        current_device_id = str(
+            values.get(
+                CONF_DEVICE_ID,
+                self.config_entry.options.get(
+                    CONF_DEVICE_ID,
+                    self.config_entry.data[CONF_DEVICE_ID],
+                ),
+            )
+        )
         current_enabled = bool(
             values.get(
                 CONF_ENABLE_LOCAL_REFRESH,
@@ -236,6 +274,9 @@ class TuyaCloudMeterOptionsFlow(OptionsFlowWithReload):
         )
         return vol.Schema(
             {
+                vol.Required(
+                    CONF_DEVICE_ID, default=current_device_id
+                ): selector.TextSelector(),
                 vol.Required(
                     CONF_SCAN_INTERVAL, default=current_scan
                 ): _scan_interval_selector(current_scan),

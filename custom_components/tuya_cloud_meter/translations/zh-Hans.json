@@ -32,13 +32,18 @@
   "options": {
     "error": {
       "local_config_incomplete": "启用本地实时刷新时，必须同时填写局域网地址和 Local Key。",
-      "local_refresh_failed": "无法通过局域网向电表发送刷新命令。请检查 IP、Local Key 和网络连通性。"
+      "local_refresh_failed": "无法通过局域网向电表发送刷新命令。请检查 IP、Local Key 和网络连通性。",
+      "invalid_device_id": "设备 ID 不能为空。",
+      "cannot_connect": "无法使用新设备 ID 连接涂鸦云。",
+      "invalid_auth": "涂鸦云凭据或新设备 ID 无效。",
+      "missing_realtime_data": "新设备的云端响应中没有 real_time_data（DP 120）。"
     },
     "step": {
       "init": {
         "title": "云端获取选项",
         "description": "云端获取频率控制 API 查询；实时数据刷新频率控制向电表发送 DP 44。关闭本地实时刷新开关会保留凭据，但停止所有本地连接。",
         "data": {
+          "device_id": "设备 ID",
           "scan_interval": "云端获取频率",
           "enable_local_refresh": "启用本地实时刷新",
           "local_host": "电表局域网地址（可选）",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Allow the Tuya Device ID to be edited from the integration options.
+- Validate a changed Device ID against both local refresh and Tuya Cloud.
+- Preserve existing Home Assistant entity IDs and history after meter resets.
+
 ## 1.1.2
 
 - Allow the saved local IP address and Local Key to be cleared permanently.
