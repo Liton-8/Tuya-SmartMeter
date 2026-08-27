@@ -163,6 +163,11 @@ class TuyaCloudMeterOptionsFlow(OptionsFlowWithReload):
     ) -> ConfigFlowResult:
         """Manage integration options."""
         if user_input is not None:
+            user_input = {
+                **user_input,
+                CONF_LOCAL_HOST: str(user_input.get(CONF_LOCAL_HOST, "")).strip(),
+                CONF_LOCAL_KEY: str(user_input.get(CONF_LOCAL_KEY, "")).strip(),
+            }
             errors: dict[str, str] = {}
             if not _local_config_complete(user_input):
                 errors["base"] = "local_config_incomplete"
@@ -238,10 +243,12 @@ class TuyaCloudMeterOptionsFlow(OptionsFlowWithReload):
                     CONF_ENABLE_LOCAL_REFRESH, default=current_enabled
                 ): selector.BooleanSelector(),
                 vol.Optional(
-                    CONF_LOCAL_HOST, default=current_host
+                    CONF_LOCAL_HOST,
+                    description={"suggested_value": current_host},
                 ): selector.TextSelector(),
                 vol.Optional(
-                    CONF_LOCAL_KEY, default=current_key
+                    CONF_LOCAL_KEY,
+                    description={"suggested_value": current_key},
                 ): selector.TextSelector(
                     selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
                 ),

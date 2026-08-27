@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2
+
+- Allow the saved local IP address and Local Key to be cleared permanently.
+- Stop the options form from restoring empty fields from the original entry data.
+
 ## 1.1.1
 
 - Add an explicit switch for enabling or disabling local DP 44 refresh.
