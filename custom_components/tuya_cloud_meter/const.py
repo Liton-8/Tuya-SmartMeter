@@ -11,6 +11,7 @@ CONF_ENDPOINT: Final = "endpoint"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
 CONF_LOCAL_HOST: Final = "local_host"
 CONF_LOCAL_KEY: Final = "local_key"
+CONF_ENABLE_LOCAL_REFRESH: Final = "enable_local_refresh"
 CONF_REFRESH_INTERVAL: Final = "refresh_interval"
 
 DEFAULT_SCAN_INTERVAL: Final = 30

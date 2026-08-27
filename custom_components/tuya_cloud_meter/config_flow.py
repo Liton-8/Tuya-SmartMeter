@@ -17,6 +17,7 @@ from .const import (
     CONF_CLIENT_ID,
     CONF_CLIENT_SECRET,
     CONF_DEVICE_ID,
+    CONF_ENABLE_LOCAL_REFRESH,
     CONF_ENDPOINT,
     CONF_LOCAL_HOST,
     CONF_LOCAL_KEY,
@@ -61,9 +62,11 @@ def _refresh_interval_selector():
 
 
 def _local_config_complete(values: dict[str, Any]) -> bool:
+    if not values.get(CONF_ENABLE_LOCAL_REFRESH, False):
+        return True
     host = str(values.get(CONF_LOCAL_HOST, "")).strip()
     key = str(values.get(CONF_LOCAL_KEY, "")).strip()
-    return bool(host) == bool(key)
+    return bool(host) and bool(key)
 
 
 class TuyaCloudMeterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -82,7 +85,7 @@ class TuyaCloudMeterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             else:
                 local_host = str(user_input.get(CONF_LOCAL_HOST, "")).strip()
                 local_key = str(user_input.get(CONF_LOCAL_KEY, "")).strip()
-                if local_host and local_key:
+                if user_input.get(CONF_ENABLE_LOCAL_REFRESH, False):
                     refresher = TuyaLocalRefresher(
                         self.hass,
                         user_input[CONF_DEVICE_ID],
@@ -131,6 +134,9 @@ class TuyaCloudMeterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(
                     CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL
                 ): _scan_interval_selector(DEFAULT_SCAN_INTERVAL),
+                vol.Required(
+                    CONF_ENABLE_LOCAL_REFRESH, default=False
+                ): selector.BooleanSelector(),
                 vol.Optional(CONF_LOCAL_HOST, default=""): selector.TextSelector(),
                 vol.Optional(CONF_LOCAL_KEY, default=""): selector.TextSelector(
                     selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
@@ -163,7 +169,7 @@ class TuyaCloudMeterOptionsFlow(OptionsFlowWithReload):
             else:
                 local_host = str(user_input.get(CONF_LOCAL_HOST, "")).strip()
                 local_key = str(user_input.get(CONF_LOCAL_KEY, "")).strip()
-                if local_host and local_key:
+                if user_input.get(CONF_ENABLE_LOCAL_REFRESH, False):
                     refresher = TuyaLocalRefresher(
                         self.hass,
                         self.config_entry.data[CONF_DEVICE_ID],
@@ -214,11 +220,23 @@ class TuyaCloudMeterOptionsFlow(OptionsFlowWithReload):
                 self.config_entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
             )
         )
+        current_enabled = bool(
+            values.get(
+                CONF_ENABLE_LOCAL_REFRESH,
+                self.config_entry.data.get(
+                    CONF_ENABLE_LOCAL_REFRESH,
+                    bool(current_host and current_key),
+                ),
+            )
+        )
         return vol.Schema(
             {
                 vol.Required(
                     CONF_SCAN_INTERVAL, default=current_scan
                 ): _scan_interval_selector(current_scan),
+                vol.Required(
+                    CONF_ENABLE_LOCAL_REFRESH, default=current_enabled
+                ): selector.BooleanSelector(),
                 vol.Optional(
                     CONF_LOCAL_HOST, default=current_host
                 ): selector.TextSelector(),

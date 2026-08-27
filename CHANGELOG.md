@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Add an explicit switch for enabling or disabling local DP 44 refresh.
+- Keep saved local credentials when refresh is disabled.
+- Fix local credentials being restored after users tried to clear the fields.
+
 ## 1.1.0
 
 - Add optional local DP 44 refresh using the meter IP address and Local Key.

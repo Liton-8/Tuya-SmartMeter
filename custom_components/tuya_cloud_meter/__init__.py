@@ -19,6 +19,7 @@ from .const import (
     CONF_CLIENT_ID,
     CONF_CLIENT_SECRET,
     CONF_DEVICE_ID,
+    CONF_ENABLE_LOCAL_REFRESH,
     CONF_ENDPOINT,
     CONF_LOCAL_HOST,
     CONF_LOCAL_KEY,
@@ -74,9 +75,18 @@ async def async_setup_entry(
     local_key = str(
         entry.options.get(CONF_LOCAL_KEY, entry.data.get(CONF_LOCAL_KEY, ""))
     ).strip()
+    local_refresh_enabled = bool(
+        entry.options.get(
+            CONF_ENABLE_LOCAL_REFRESH,
+            entry.data.get(
+                CONF_ENABLE_LOCAL_REFRESH,
+                bool(local_host and local_key),
+            ),
+        )
+    )
     local_refresher = None
     cancel_local_refresh = None
-    if local_host and local_key:
+    if local_refresh_enabled and local_host and local_key:
         local_refresher = TuyaLocalRefresher(
             hass,
             entry.data[CONF_DEVICE_ID],

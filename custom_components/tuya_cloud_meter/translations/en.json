@@ -4,13 +4,14 @@
     "step": {
       "user": {
         "title": "Connect a TY52-2068 meter",
-        "description": "Enter the Tuya Cloud credentials. When both local address and Local Key are supplied, the integration periodically writes DP 44 = online to keep realtime reporting active. Leave both blank to disable local refresh.",
+        "description": "Enter the Tuya Cloud credentials. Enable local realtime refresh and supply both the local address and Local Key to periodically write DP 44 = online.",
         "data": {
           "client_id": "Access ID / Client ID",
           "client_secret": "Access Secret / Client Secret",
           "device_id": "Device ID",
           "endpoint": "Data center",
           "scan_interval": "Cloud polling interval",
+          "enable_local_refresh": "Enable local realtime refresh",
           "local_host": "Meter local address (optional)",
           "local_key": "Local Key (optional)",
           "refresh_interval": "Realtime refresh interval"
@@ -21,7 +22,7 @@
       "cannot_connect": "Unable to connect to Tuya Cloud.",
       "invalid_auth": "The Tuya Cloud credentials or permissions are invalid.",
       "missing_realtime_data": "The cloud response does not contain real_time_data (DP 120). Enable the IoT Core Query Properties (device:get:shadow) permission.",
-      "local_config_incomplete": "The local address and Local Key must either both be supplied or both be blank.",
+      "local_config_incomplete": "Both the local address and Local Key are required when local realtime refresh is enabled.",
       "local_refresh_failed": "Unable to send the local refresh command. Check the meter address, Local Key, and network connectivity."
     },
     "abort": {
@@ -30,15 +31,16 @@
   },
   "options": {
     "error": {
-      "local_config_incomplete": "The local address and Local Key must either both be supplied or both be blank.",
+      "local_config_incomplete": "Both the local address and Local Key are required when local realtime refresh is enabled.",
       "local_refresh_failed": "Unable to send the local refresh command. Check the meter address, Local Key, and network connectivity."
     },
     "step": {
       "init": {
         "title": "Cloud polling options",
-        "description": "Cloud polling controls API reads; realtime refresh controls DP 44 writes to the meter. Clear both local fields to disable local refresh.",
+        "description": "Cloud polling controls API reads; realtime refresh controls DP 44 writes. Turning local refresh off keeps the credentials but stops all local connections.",
         "data": {
           "scan_interval": "Cloud polling interval",
+          "enable_local_refresh": "Enable local realtime refresh",
           "local_host": "Meter local address (optional)",
           "local_key": "Local Key (optional)",
           "refresh_interval": "Realtime refresh interval"
